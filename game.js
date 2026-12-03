@@ -167,9 +167,10 @@ function drawSky() {
   drawCelestialBody();
 
   ctx.fillStyle = isDarkMode ? "rgba(196,211,235,0.36)" : "rgba(255,255,255,0.72)";
-  drawCloud(45, 135, 0.9);
-  drawCloud(300, 82, 0.65);
-  drawCloud(230, 230, 0.55);
+  const cloudTime = performance.now() / 1000;
+  drawMovingCloud(45, 135, 0.9, 10, cloudTime);
+  drawMovingCloud(300, 82, 0.65, 7, cloudTime);
+  drawMovingCloud(230, 230, 0.55, 12, cloudTime);
 
   ctx.fillStyle = isDarkMode ? "#314b60" : "#7ed658";
   ctx.beginPath();
@@ -267,6 +268,12 @@ function drawCloud(x, y, scale) {
   ctx.arc(x + 55 * scale, y, 24 * scale, 0, Math.PI * 2);
   ctx.rect(x - 3 * scale, y, 61 * scale, 22 * scale);
   ctx.fill();
+}
+
+function drawMovingCloud(startX, y, scale, speed, time) {
+  const travelWidth = WIDTH + 100;
+  const x = ((startX - time * speed + 100) % travelWidth + travelWidth) % travelWidth - 100;
+  drawCloud(x, y, scale);
 }
 
 function drawPipes() {
