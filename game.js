@@ -245,39 +245,151 @@ function drawBird() {
   ctx.translate(bird.x + bird.width / 2, bird.y + bird.height / 2);
   ctx.rotate(bird.rotation);
 
-  ctx.fillStyle = "#000";
-  ctx.beginPath();
-  ctx.ellipse(-14, 3, 12, 8, -0.25, 0, Math.PI * 2);
-  ctx.fill();
+  const outline = "#70421f";
+  const wingLift = state === "playing"
+    ? Math.sin(performance.now() / 65) * 4 - bird.velocity * 0.35
+    : Math.sin(performance.now() / 130) * 3;
 
-  ctx.fillStyle = "#f7c52b";
-  ctx.strokeStyle = "#3d3421";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 22, 16, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
 
-  ctx.fillStyle = "#fff";
+  const tailGradient = ctx.createLinearGradient(-29, 0, -17, 0);
+  tailGradient.addColorStop(0, "#f08c22");
+  tailGradient.addColorStop(1, "#ffc83d");
+  ctx.fillStyle = tailGradient;
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(10, -7, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "#3d3421";
-  ctx.stroke();
-
-  ctx.fillStyle = "#202020";
-  ctx.beginPath();
-  ctx.arc(13, -7, 3, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#f49a26";
-  ctx.beginPath();
-  ctx.moveTo(12, 3);
-  ctx.lineTo(30, 8);
-  ctx.lineTo(12, 13);
+  ctx.moveTo(-16, -4);
+  ctx.quadraticCurveTo(-25, -10, -29, -8);
+  ctx.quadraticCurveTo(-27, -2, -30, 2);
+  ctx.quadraticCurveTo(-23, 2, -28, 8);
+  ctx.quadraticCurveTo(-19, 7, -13, 4);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
+
+  ctx.strokeStyle = "#e6841c";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-24, -4);
+  ctx.lineTo(-18, 0);
+  ctx.moveTo(-23, 4);
+  ctx.lineTo(-17, 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-5, 12);
+  ctx.lineTo(-6, 17);
+  ctx.lineTo(-12, 18);
+  ctx.moveTo(-6, 17);
+  ctx.lineTo(-2, 19);
+  ctx.moveTo(7, 11);
+  ctx.lineTo(7, 16);
+  ctx.lineTo(2, 18);
+  ctx.moveTo(7, 16);
+  ctx.lineTo(12, 18);
+  ctx.stroke();
+
+  ctx.fillStyle = "#f49a26";
+  ctx.beginPath();
+  ctx.ellipse(-8, 18, 6, 2, -0.15, 0, Math.PI * 2);
+  ctx.ellipse(8, 18, 6, 2, 0.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(-5, 2);
+  ctx.rotate(wingLift * Math.PI / 180);
+  const wingGradient = ctx.createLinearGradient(-12, -9, 10, 10);
+  wingGradient.addColorStop(0, "#ffda58");
+  wingGradient.addColorStop(1, "#ed9d1d");
+  ctx.fillStyle = wingGradient;
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(12, -5);
+  ctx.bezierCurveTo(7, -12, -2, -12, -11, -7);
+  ctx.quadraticCurveTo(-16, -2, -12, 5);
+  ctx.quadraticCurveTo(-7, 10, 1, 8);
+  ctx.quadraticCurveTo(8, 5, 12, -5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(181,104,24,0.65)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(-8, -5);
+  ctx.quadraticCurveTo(-3, -1, 1, 5);
+  ctx.moveTo(-3, -7);
+  ctx.quadraticCurveTo(1, -3, 5, 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const bodyGradient = ctx.createLinearGradient(-7, -17, 8, 17);
+  bodyGradient.addColorStop(0, "#ffe875");
+  bodyGradient.addColorStop(0.55, "#ffc936");
+  bodyGradient.addColorStop(1, "#f19a1d");
+  ctx.fillStyle = bodyGradient;
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2.7;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 21, 16, -0.04, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(255,255,255,0.24)";
+  ctx.beginPath();
+  ctx.ellipse(-5, -9, 8, 3, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fff0c2";
+  ctx.beginPath();
+  ctx.ellipse(1, 7, 12, 7, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f28a78";
+  ctx.beginPath();
+  ctx.ellipse(8, 2, 3.3, 2.1, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  const beakGradient = ctx.createLinearGradient(13, 0, 29, 0);
+  beakGradient.addColorStop(0, "#ffb52e");
+  beakGradient.addColorStop(1, "#f47720");
+  ctx.fillStyle = beakGradient;
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(13, 0);
+  ctx.quadraticCurveTo(18, -1, 28, 3);
+  ctx.quadraticCurveTo(24, 7, 14, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#bd6420";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(15, 4);
+  ctx.quadraticCurveTo(20, 4, 25, 4);
+  ctx.stroke();
+
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = outline;
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  ctx.ellipse(9, -7, 7, 8, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#38291e";
+  ctx.beginPath();
+  ctx.arc(11, -7, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(12, -8.2, 1.1, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.restore();
 }
