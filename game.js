@@ -162,12 +162,9 @@ function drawSky() {
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    ctx.fillStyle = "#fff0b3";
-    ctx.beginPath();
-    ctx.arc(350, 190, 23, 0, Math.PI * 2);
-    ctx.fill();
   }
+
+  drawCelestialBody();
 
   ctx.fillStyle = isDarkMode ? "rgba(196,211,235,0.36)" : "rgba(255,255,255,0.72)";
   drawCloud(45, 135, 0.9);
@@ -193,6 +190,73 @@ function drawSky() {
   ctx.lineTo(365, 515);
   ctx.lineTo(440, 590);
   ctx.closePath();
+  ctx.fill();
+}
+
+function drawCelestialBody() {
+  const time = performance.now() / 1000;
+  const x = 350;
+  const y = 190 + Math.sin(time * 0.8) * 5;
+  const radius = 23;
+  const glow = ctx.createRadialGradient(x, y, radius * 0.6, x, y, radius * 2.8);
+
+  if (isDarkMode) {
+    glow.addColorStop(0, "rgba(255,239,178,0.2)");
+    glow.addColorStop(1, "rgba(255,239,178,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, radius * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(time * 0.45) * 0.08);
+    ctx.fillStyle = "#fff0b3";
+    ctx.shadowColor = "rgba(255,239,178,0.75)";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.moveTo(4, -radius);
+    ctx.bezierCurveTo(radius * 1.05, -radius * 0.9, radius * 1.05, radius * 0.9, 4, radius);
+    ctx.bezierCurveTo(-radius * 0.35, radius * 0.55, -radius * 0.35, -radius * 0.55, 4, -radius);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  const pulse = 0.5 + Math.sin(time * 1.7) * 0.08;
+  glow.addColorStop(0, `rgba(255,226,102,${pulse})`);
+  glow.addColorStop(1, "rgba(255,205,72,0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(time * 0.12);
+  ctx.fillStyle = "#ffca45";
+  ctx.beginPath();
+  for (let ray = 0; ray < 12; ray++) {
+    const angle = (ray / 12) * Math.PI * 2;
+    const innerRadius = radius + 5;
+    const outerRadius = ray % 2 === 0 ? radius + 12 : radius + 8;
+    const rayX = Math.cos(angle);
+    const rayY = Math.sin(angle);
+    ctx.moveTo(rayX * innerRadius, rayY * innerRadius);
+    ctx.lineTo(rayX * outerRadius, rayY * outerRadius);
+  }
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.stroke();
+  ctx.restore();
+
+  const sunGradient = ctx.createRadialGradient(x - 7, y - 8, 2, x, y, radius);
+  sunGradient.addColorStop(0, "#fff8bf");
+  sunGradient.addColorStop(1, "#ffbd37");
+  ctx.fillStyle = sunGradient;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fill();
 }
 
