@@ -1,6 +1,9 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const startButton = document.getElementById("startButton");
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+const themeLabel = document.getElementById("themeLabel");
 
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
@@ -15,6 +18,7 @@ let best = Number(localStorage.getItem("flappyBest") || 0);
 let groundOffset = 0;
 let lastTime = 0;
 let pipeTimer = 0;
+let isDarkMode = localStorage.getItem("flappyTheme") === "dark";
 
 const bird = {
   x: 105,
@@ -26,6 +30,14 @@ const bird = {
 };
 
 let pipes = [];
+
+function updateThemeControl() {
+  document.body.dataset.theme = isDarkMode ? "dark" : "light";
+  themeToggle.setAttribute("aria-pressed", String(isDarkMode));
+  themeToggle.setAttribute("aria-label", `Switch to ${isDarkMode ? "light" : "dark"} mode`);
+  themeIcon.textContent = isDarkMode ? "☀" : "☾";
+  themeLabel.textContent = isDarkMode ? "Light" : "Dark";
+}
 
 function resetGame() {
   state = "playing";
@@ -135,17 +147,34 @@ function endGame() {
 
 function drawSky() {
   const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  gradient.addColorStop(0, "#4ec0ca");
-  gradient.addColorStop(1, "#a9edf0");
+  gradient.addColorStop(0, isDarkMode ? "#172342" : "#4ec0ca");
+  gradient.addColorStop(1, isDarkMode ? "#465879" : "#a9edf0");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  if (isDarkMode) {
+    ctx.fillStyle = "rgba(255,245,200,0.8)";
+    for (const [x, y, radius] of [
+      [38, 72, 2], [105, 196, 1.5], [175, 90, 2], [244, 155, 1.5],
+      [315, 62, 1.5], [390, 240, 2], [78, 278, 1.5], [365, 128, 1.5],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = "#fff0b3";
+    ctx.beginPath();
+    ctx.arc(350, 190, 23, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = isDarkMode ? "rgba(196,211,235,0.36)" : "rgba(255,255,255,0.72)";
   drawCloud(45, 135, 0.9);
   drawCloud(300, 82, 0.65);
   drawCloud(230, 230, 0.55);
 
-  ctx.fillStyle = "#7ed658";
+  ctx.fillStyle = isDarkMode ? "#314b60" : "#7ed658";
   ctx.beginPath();
   ctx.moveTo(0, 590);
   ctx.lineTo(70, 520);
@@ -153,6 +182,7 @@ function drawSky() {
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
+  ctx.fillStyle = isDarkMode ? "#263e54" : "#7ed658";
   ctx.moveTo(105, 590);
   ctx.lineTo(205, 500);
   ctx.lineTo(305, 590);
@@ -208,19 +238,19 @@ function drawPipe(x, y, height, top) {
 
 function drawGround() {
   const y = HEIGHT - GROUND_HEIGHT;
-  ctx.fillStyle = "#ded895";
+  ctx.fillStyle = isDarkMode ? "#4c5260" : "#ded895";
   ctx.fillRect(0, y, WIDTH, GROUND_HEIGHT);
 
-  ctx.fillStyle = "#73bf32";
+  ctx.fillStyle = isDarkMode ? "#456b53" : "#73bf32";
   ctx.fillRect(0, y, WIDTH, 26);
-  ctx.fillStyle = "#91df3f";
+  ctx.fillStyle = isDarkMode ? "#668957" : "#91df3f";
   ctx.fillRect(0, y, WIDTH, 12);
 
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, y + 26, WIDTH, 22);
   ctx.clip();
-  ctx.fillStyle = "#8f7133";
+  ctx.fillStyle = isDarkMode ? "#343844" : "#8f7133";
   for (let x = -48 - groundOffset; x < WIDTH + 48; x += 48) {
     ctx.beginPath();
     ctx.moveTo(x, y + 26);
@@ -232,9 +262,9 @@ function drawGround() {
   }
   ctx.restore();
 
-  ctx.fillStyle = "#d6bd78";
+  ctx.fillStyle = isDarkMode ? "#55515a" : "#d6bd78";
   ctx.fillRect(0, y + 48, WIDTH, GROUND_HEIGHT - 48);
-  ctx.fillStyle = "rgba(120,91,51,0.15)";
+  ctx.fillStyle = isDarkMode ? "rgba(20,25,38,0.28)" : "rgba(120,91,51,0.15)";
   for (let x = -20 - groundOffset; x < WIDTH; x += 38) {
     ctx.fillRect(x, y + 68, 22, 4);
   }
@@ -425,7 +455,7 @@ function drawScore() {
 }
 
 function drawGameOver() {
-  ctx.fillStyle = "rgba(0,0,0,0.16)";
+  ctx.fillStyle = isDarkMode ? "rgba(4,8,18,0.36)" : "rgba(0,0,0,0.16)";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   ctx.textAlign = "center";
@@ -440,8 +470,8 @@ function drawGameOver() {
   const panelY = 260;
   const panelW = 268;
   const panelH = 150;
-  ctx.fillStyle = "#ded895";
-  ctx.strokeStyle = "#5a492a";
+  ctx.fillStyle = isDarkMode ? "#28364a" : "#ded895";
+  ctx.strokeStyle = isDarkMode ? "#a5b8c5" : "#5a492a";
   ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.roundRect(panelX, panelY, panelW, panelH, 12);
@@ -450,13 +480,13 @@ function drawGameOver() {
 
   ctx.textAlign = "right";
   ctx.font = "800 18px Arial";
-  ctx.fillStyle = "#806b36";
+  ctx.fillStyle = isDarkMode ? "#c0cfdd" : "#806b36";
   ctx.fillText("SCORE", panelX + panelW - 28, panelY + 42);
   ctx.fillText("BEST", panelX + panelW - 28, panelY + 92);
 
   ctx.font = "900 36px Arial";
   ctx.fillStyle = "#fff";
-  ctx.strokeStyle = "#5a492a";
+  ctx.strokeStyle = isDarkMode ? "#182435" : "#5a492a";
   ctx.lineWidth = 5;
   ctx.strokeText(String(score), panelX + panelW - 28, panelY + 72);
   ctx.fillText(String(score), panelX + panelW - 28, panelY + 72);
@@ -500,4 +530,11 @@ document.addEventListener("keydown", (event) => {
 
 startButton.addEventListener("click", flap);
 
+themeToggle.addEventListener("click", () => {
+  isDarkMode = !isDarkMode;
+  localStorage.setItem("flappyTheme", isDarkMode ? "dark" : "light");
+  updateThemeControl();
+});
+
+updateThemeControl();
 requestAnimationFrame(loop);
